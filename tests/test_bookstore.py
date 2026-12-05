@@ -1,7 +1,7 @@
 import pytest
 
 from bookstore.db import connect
-from bookstore.orders import create_book, create_order, order_total_cents
+from bookstore.orders import create_book, create_order, order_total_cents, validate_quantity
 from bookstore.users import create_user, get_user
 
 
@@ -25,6 +25,12 @@ def test_order_total(conn):
     assert order_total_cents(conn, oid) == 2598
 
 
-def test_order_rejects_non_positive_quantity(conn):
+@pytest.mark.parametrize("bad", [0, -1, 101, 2.5, True, "3"])
+def test_order_rejects_invalid_quantity(conn, bad):
     with pytest.raises(ValueError):
-        create_order(conn, 1, 1, 0)
+        create_order(conn, 1, 1, bad)
+
+
+@pytest.mark.parametrize("ok", [1, 50, 100])
+def test_validate_quantity_accepts_bounds(ok):
+    validate_quantity(ok)
