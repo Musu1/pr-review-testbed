@@ -2,7 +2,7 @@ import pytest
 
 from bookstore.db import connect
 from bookstore.orders import create_book, create_order, order_total_cents
-from bookstore.users import create_user, get_user
+from bookstore.users import create_user, get_user, search_users
 
 
 @pytest.fixture
@@ -16,6 +16,11 @@ def test_user_roundtrip(conn):
     uid = create_user(conn, "asha", "asha@example.com")
     assert get_user(conn, uid)["email"] == "asha@example.com"
     assert get_user(conn, 999) is None
+
+
+def test_search_users(conn):
+    create_user(conn, "asha", "asha@example.com")
+    assert [u["name"] for u in search_users(conn, "sh")] == ["asha"]
 
 
 def test_order_total(conn):
